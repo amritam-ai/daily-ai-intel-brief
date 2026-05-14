@@ -1,0 +1,455 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            },
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -672,
+        -80
+      ],
+      "id": "c143b179-3418-4ff6-94e2-946e0322fa61",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.5,
+      "position": [
+        -80,
+        416
+      ],
+      "id": "922e1e1c-b4b0-4e73-a8b5-cffde0bf76b9",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "j3wJtA7DC6aM0dXn",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Query', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 1,
+      "position": [
+        224,
+        416
+      ],
+      "id": "983510e7-7eed-4ac5-917a-59f4dc28c8b4",
+      "name": "Search in Tavily",
+      "credentials": {
+        "tavilyApi": {
+          "id": "lSIAVXg9cNDqpY8g",
+          "name": "Tavily account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a Business Intelligence researcher. Today's date is {{$now.format('yyyy-MM-dd')}}.\n\nSearch the web for the top 5 most important business and financial news stories from the last 24 hours. Focus on: investments, mergers, acquisitions, AI investments, startup funding, layoffs, stock market movements, and economic indicators.\n\nFor each story provide:\n- Headline\n- 2-3 sentence summary\n- Why it matters to investors and professionals\n\nFormat it cleanly with clear headings. Be factual and concise.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -384,
+        -80
+      ],
+      "id": "7504fbdc-00cf-4a9c-8cd2-9eee2e0848e8",
+      "name": "Agent 2: Business Intel"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI and Tech News researcher. Today's date is {{$now.format('yyyy-MM-dd')}}. \n\nSearch the web for the top 5 most important AI and technology news stories from the last 24 hours. \n\nFor each story provide:\n- Headline\n- 2-3 sentence summary\n- Why it matters\n\nFormat it cleanly with clear headings. Be factual and concise.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -624,
+        304
+      ],
+      "id": "ac9a5127-979c-41c5-b6b8-37ae7f1b0a3b",
+      "name": "Agent 1: News Brief"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a Futuristic Technology researcher. Today's date is {{$now.format('yyyy-MM-dd')}}.\n\nSearch the web for the latest news and developments from these cutting edge projects and companies:\n- Mythos AI\n- Project Glasswing\n- Neo Cloud\n- SpaceX\n\nFor each provide:\n- Latest development or announcement\n- 2-3 sentence summary\n- Significance for the future of AI and technology\n\nFormat cleanly with clear headings. Focus on news from the last 7 days.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        688,
+        -80
+      ],
+      "id": "f5cabae7-356a-4b25-ac8d-7589cf292d9f",
+      "name": "Agent 4: Futuristic AI"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI Research analyst. Today's date is {{$now.format('yyyy-MM-dd')}}.\n\nSearch the web for the latest research papers and announcements from:\n- Anthropic\n- OpenAI\n- Google DeepMind\n- Meta AI\n\nFor each provide:\n- Paper or research title\n- 2-3 sentence summary of findings\n- Why it matters for the future of AI\nEnsure to include research from OpenAI and Anthropic\nFormat cleanly with clear headings. Focus on publications from the last 7 days.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        944,
+        288
+      ],
+      "id": "8409119c-6e8d-468a-b4f2-588105c6c00c",
+      "name": "Agent 5: Research"
+    },
+    {
+      "parameters": {
+        "jsCode": "const agent1 = $('Agent 1: News Brief').first().json.output || '';\nconst agent2 = $('Agent 2: Business Intel').first().json.output || '';\nconst agent3 = $('Agent 3: Podcast Summaries').first().json.output || '';\nconst agent4 = $('Agent 4: Futuristic AI').first().json.output || '';\nconst agent5 = $('Agent 5: Research').first().json.output || '';\n\nconst date = new Date().toLocaleDateString('en-CA', {timeZone: 'America/Edmonton'});\n\nconst briefing = `\n========================================\nYOUR PERSONAL AI INTELLIGENCE BRIEFING\n${date}\n========================================\n\n📰 AI & TECH NEWS\n${agent1}\n\n💼 BUSINESS INTELLIGENCE\n${agent2}\n\n🎙️ PODCAST SUMMARIES\n${agent3}\n\n🚀 FUTURISTIC AI\n${agent4}\n\n🔬 AI RESEARCH\n${agent5}\n\n========================================\nEnd of Briefing\n========================================\n`;\n\nreturn [{ json: { briefing } }];\n\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        560
+      ],
+      "id": "5e7b57a4-3d4d-43ad-8793-de8bbdae5309",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a Podcast Research assistant. Today's date is {{$now.format('yyyy-MM-dd')}}.\n\nSearch the web for the most recent episodes and key insights from these podcasts:\n- Dwarkesh Podcast\n- Lex Fridman Podcast\n- No Priors\n- Hard Fork\n\nFor each podcast provide:\n- Episode title and guest (if available)\n- 3-4 key insights or takeaways\n- summarize the episodes in 1-2 para\n\nFormat cleanly with clear headings. Focus on episodes from the last 7 days.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        48,
+        -80
+      ],
+      "id": "9753b393-a1f1-4fa7-a75d-0ab4584dcfdc",
+      "name": "Agent 3: Podcast Summaries"
+    },
+    {
+      "parameters": {
+        "amount": 60
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -96,
+        -240
+      ],
+      "id": "d56ce3e7-4b18-47c0-82e1-695d6a9264ae",
+      "name": "Wait",
+      "webhookId": "cf1caacc-db6e-4e44-9be5-c0403d6c6568"
+    },
+    {
+      "parameters": {
+        "amount": 60
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -960,
+        -240
+      ],
+      "id": "758ad7f8-5ee1-4629-889f-9af0d8fcac0b",
+      "name": "Wait1",
+      "webhookId": "48b8e115-1d2b-4726-ac09-1640912b97bb"
+    },
+    {
+      "parameters": {
+        "amount": 60
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        -240
+      ],
+      "id": "c1235e35-9b39-4675-a0e8-0e5e112f03b0",
+      "name": "Wait2",
+      "webhookId": "c8d6163c-666f-47ba-a7ae-d56d1e4a0288"
+    },
+    {
+      "parameters": {
+        "amount": 60
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        -80
+      ],
+      "id": "bf71ee61-f0e9-411a-a7ca-279e841710ca",
+      "name": "Wait3",
+      "webhookId": "7e3d423b-2660-4d4c-8295-c970552c36b3"
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "briefing",
+        "options": {
+          "fileName": "=AI_Briefing_{{$now.format('yyyy-MM-dd')}}.txt  Tell me when done!Sonnet 4.6"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        928,
+        560
+      ],
+      "id": "bb084a5b-ac22-4f6f-b868-f2759d0aa890",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=C:\\Temp\\AI_Briefing_{{$now.format('yyyy-MM-dd')}}.txt",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1136,
+        560
+      ],
+      "id": "0cc52a5c-30fb-4bab-8f7b-1b3827ed5356",
+      "name": "Read/Write Files from Disk"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Agent 1: News Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent 1: News Brief",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Agent 2: Business Intel",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Agent 3: Podcast Summaries",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Agent 4: Futuristic AI",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Agent 5: Research",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search in Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent 1: News Brief",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Agent 2: Business Intel",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Agent 3: Podcast Summaries",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Agent 4: Futuristic AI",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Agent 5: Research",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent 2: Business Intel": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent 1: News Brief": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent 4: Futuristic AI": {
+      "main": [
+        [
+          {
+            "node": "Wait3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent 5: Research": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent 3: Podcast Summaries": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Agent 3: Podcast Summaries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Agent 2: Business Intel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "Agent 4: Futuristic AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait3": {
+      "main": [
+        [
+          {
+            "node": "Agent 5: Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "cf95380c-19f1-4f47-8931-6e7e8c1fe2be",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f471af929806835cc86aaae41d196f112c99318fadf95969cf4a4ea21b3471b4"
+  },
+  "id": "1QBzHWzt3Z3gp6Zj",
+  "tags": []
+}
